@@ -1,0 +1,102 @@
+{
+  "rules": [
+    {
+      "id": "get-user-me",
+      "method": "GET",
+      "path": "/users/me",
+      "description": "Get current user (exact path - highest priority)",
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "current",
+          "name": "Current User",
+          "message": "This is exact path match, highest priority"
+        }
+      }
+    },
+    {
+      "id": "get-user-by-id",
+      "method": "GET",
+      "path": "/users/:id",
+      "description": "Get user by ID with path parameter",
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "{{.PathParam.id}}",
+          "name": "User {{.PathParam.id}}",
+          "email": "user{{.PathParam.id}}@example.com"
+        }
+      },
+      "delay": {
+        "minMs": 100,
+        "maxMs": 300
+      }
+    },
+    {
+      "id": "create-user",
+      "method": "POST",
+      "path": "/users",
+      "description": "Create user with body matching",
+      "body": [
+        {
+          "field": "name",
+          "value": "test"
+        }
+      ],
+      "response": {
+        "statusCode": 201,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "123",
+          "name": "{{.Body.name}}",
+          "status": "created"
+        }
+      }
+    },
+    {
+      "id": "api-wildcard",
+      "method": "*",
+      "path": "/api/*",
+      "description": "Match any API path with wildcard",
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "message": "Matched wildcard API endpoint",
+          "path": "{{.Path}}"
+        }
+      }
+    },
+    {
+      "id": "with-headers",
+      "method": "GET",
+      "path": "/protected",
+      "description": "Match request with specific header",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer"
+        }
+      ],
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "message": "Access granted"
+        }
+      }
+    }
+  ]
+}
